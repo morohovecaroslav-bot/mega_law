@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S.Y.S. POLICE ACADEMY — Вікторина</title>
+
+    <style>
+        :root {
+            --фон-ніч: #05070a;
+            --картка: rgba(13, 17, 23, 0.9);
+            --неон-синій: #00d2ff;
+            --неон-золото: #ffaa00;
+            --неон-червоний: #ff0044;
+            --неон-зелений: #00ff66;
+            --текст: #e6edf3;
+            --рамка: #30363d;
+        }
+
+        body.денний-режим {
+            --фон-ніч: #f0f4f8;
+            --картка: rgba(255, 255, 255, 0.95);
+            --неон-синій: #0055ff;
+            --неон-золото: #b8860b;
+            --неон-зелений: #008833;
+            --текст: #0d1117;
+            --рамка: #d0d7de;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--фон-ніч);
+            color: var(--текст);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background 0.5s ease, color 0.3s ease;
+        }
+
+        /* ДИНАМІЧНИЙ ФОН */
+        .анімований-простір {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .обєкт {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            filter: drop-shadow(0 0 5px var(--неон-синій));
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            from { transform: translate(0, 110vh) rotate(0deg); }
+            to { transform: translate(20vw, -10vh) rotate(360deg); }
+        }
+
+        /* ХЕДЕР СИСТЕМИ */
+        header {
+            width: 100%;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 2px solid var(--неон-синій);
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.2);
+            position: relative;
+        }
+
+        .лого-текст {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--текст);
+            text-shadow: 2px 2px 0px var(--неон-синій);
+        }
+
+        .підсвітка-золото {
+            color: var(--неон-золото);
+            text-shadow: 0 0 10px var(--неон-золото);
+        }
+
+        .режим-варів {
+            position: absolute;
+            top: 25px;
+            right: 20px;
+            padding: 10px 15px;
+            background: var(--неон-синій);
+            color: #000;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .режим-варів:hover {
+            box-shadow: 0 0 15px var(--неон-синій);
+            transform: translateY(-2px);
+        }
+
+        /* ГОЛОВНИЙ КОНТЕЙНЕР */
+        .app {
+            width: 90%;
+            max-width: 850px;
+            background: var(--картка);
+            border-radius: 8px;
+            padding: 40px;
+            border-top: 4px solid var(--неон-синій);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            margin: 40px 0;
+            transition: background 0.3s, border 0.3s;
+        }
+
+        .subtitle {
+            text-align: center;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: bounceIn 0.5s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            70% { transform: scale(1.01); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* КАТЕГОРІЇ СИСТЕМИ */
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .category-btn {
+            padding: 20px;
+            background: var(--картка);
+            border: 1px solid var(--рамка);
+            color: var(--текст);
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .category-btn:hover {
+            border-color: var(--неон-синій);
+            box-shadow: 0 0 15px var(--неон-синій);
+            transform: translateY(-3px);
+        }
+
+        /* Остання кнопка (Випадкова вікторина) як генеральна атестація */
+        .categories button:last-child {
+            border: 1px solid var(--неон-золото);
+            color: var(--неон-золото);
+        }
+
+        .categories button:last-child:hover {
+            background: var(--неон-золото);
+            color: #000;
+            box-shadow: 0 0 25px var(--неон-золото);
+        }
+
+        /* ІНФОРМАЦІЙНА ПАНЕЛЬ ШАБЛОНУ */
+        .top-panel {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .badge {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--рамка);
+            padding: 10px 16px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        #categoryBadge {
+            border-left: 4px solid var(--неон-синій);
+        }
+
+        /* ПРОГРЕС-БАР */
+        .progress-wrap {
+            width: 100%;
+            height: 8px;
+            background: var(--рамка);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: var(--неон-синій);
+            box-shadow: 0 0 10px var(--неон-синій);
+            transition: width 0.3s ease;
+        }
+
+        /* КАРТКА ПИТАННЯ */
+        .question-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--рамка);
+            border-radius: 6px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            width: 100%;
+            text-align: left;
+            padding: 16px 20px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--текст);
+            border: 1px solid var(--рамка);
+            font-size: 1.05rem;
+            transition: 0.2s;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: rgba(0, 210, 255, 0.04);
+            border-color: var(--неон-синій);
+            padding-left: 28px;
+        }
+
+        .answer-btn.correct {
+            border-color: var(--неон-зелений) !important;
+            background: rgba(0, 255, 102, 0.1) !important;
+            color: var(--неон-зелений) !important;
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
+            font-weight: bold;
+        }
+
+        .answer-btn.wrong {
+            border-color: var(--неон-червоний) !important;
+            background: rgba(255, 0, 68, 0.1) !important;
+            color: var(--неон-червоний) !important;
+            box-shadow: 0 0 15px rgba(255, 0, 68, 0.2);
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+        .answer-btn.correct:disabled, .answer-btn.wrong:disabled {
+            opacity: 1;
+        }
+
+        /* ПОЯСНЕННЯ КЕЙСУ */
+        .explanation {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 4px;
+            border-left: 10px solid var(--неон-синій);
+            background: rgba(0, 210, 255, 0.05);
+            color: var(--текст);
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: bounceIn 0.4s ease;
+        }
+
+        /* КЕРАВАННЯ КНОПКАМИ */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .main-btn {
+            padding: 15px 30px;
+            background: var(--картка);
+            border: 1px solid var(--неон-золото);
+            color: var(--неон-золото);
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .main-btn:hover {
+            background: var(--неон-золото);
+            color: #000;
+            box-shadow: 0 0 25px var(--неон-золото);
+        }
+
+        .secondary-btn {
+            padding: 15px 30px;
+            background: var(--картка);
+            border: 1px solid var(--рамка);
+            color: var(--текст);
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .secondary-btn:hover {
+            border-color: var(--неон-синій);
+            box-shadow: 0 0 15px var(--неон-синій);
+        }
+
+        /* ФІНАЛЬНИЙ ЕКРАН */
+        .result-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .score {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--неон-золото);
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 170, 0, 0.3);
+        }
+
+        .result-text {
+            font-size: 1.2rem;
+            margin-bottom: 35px;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .app { padding: 25px 20px; }
+            .logo-text { font-size: 1.5rem; }
+            .question { font-size: 1.15rem; }
+            .режим-варів { top: 15px; right: 10px; padding: 6px 10px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="анімований-простір" id="фон-ефекти"></div>
+
+    <header>
+        <div class="лого-текст">СИСТЕМА <span class="підсвітка-золото">ПРАВОСУДДЯ</span></div>
+        <div style="font-size: 0.7rem; opacity: 0.6; margin-top: 10px; letter-spacing: 5px;">ЦЕНТРАЛЬНИЙ СЕРВЕР МВС</div>
+        <div class="режим-варів" onclick="тоглРежим()">ДЕНЬ / НІЧ</div>
+    </header>
+
+    <div class="app">
+
+        <section id="startScreen" class="screen active">
+            <h2 style="color: var(--неон-синій); text-align: center; margin-top: 0;">АВТОРИЗАЦІЯ УСПІШНА</h2>
+            <p class="subtitle">Термінал тестування. Оберіть сектор підготовки:</p>
+
+            <div class="categories">
+                <button class="category-btn" onclick="startQuiz('корпус')">
+                    СПЕЦПІДРОЗДІЛИ
+                </button>
+
+                <button class="category-btn" onclick="startQuiz('кримінал')">
+                    КРИМІНАЛІСТИКА
+                </button>
+
+                <button class="category-btn" onclick="startQuiz('права')">
+                    ПРАВА ЛЮДИНИ
+                </button>
+
+                <button class="category-btn" onclick="startQuiz('ситуації')">
+                    ШВИДКЕ РЕАГУВАННЯ
+                </button>
+
+                <button class="category-btn" onclick="startRandomQuiz()">
+                    ГЕНЕРАЛЬНА АТЕСТАЦІЯ
+                </button>
+            </div>
+        </section>
+
+        <section id="quizScreen" class="screen">
+            <div class="top-panel">
+                <div class="badge" id="categoryBadge">Категорія</div>
+                <div class="badge" id="questionCounter">Питання 1/10</div>
+                <div class="badge" id="scoreBadge">Бали: 0</div>
+            </div>
+
+            <div class="progress-wrap">
+                <div class="progress" id="progressBar"></div>
+            </div>
+
+            <div class="question-card">
+                <div class="question" id="questionText"></div>
+                <div class="answers" id="answersBox"></div>
+                <div class="explanation" id="explanationBox"></div>
+            </div>
+
+            <div class="controls">
+                <button class="secondary-btn" onclick="goHome()">ДО ХАБУ</button>
+                <button class="main-btn hidden" id="nextBtn" onclick="nextQuestion()">ДАЛІ</button>
+            </div>
+        </section>
+
+        <section id="resultScreen" class="screen">
+            <div class="result-box">
+                <h2 class="підсвітка-золото">СИМУЛЯЦІЮ ЗАВЕРШЕНО</h2>
+                <div class="score" id="finalScore">0/0</div>
+                <p class="result-text" id="finalText"></p>
+
+                <div class="controls" style="justify-content:center;">
+                    <button class="secondary-btn" onclick="goHome()">ГОЛОВНЕ МЕНЮ</button>
+                    <button class="main-btn" onclick="restartQuiz()">ПОВТОРИТИ СЕКТОР</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // ГЕНЕРАЦІЯ ЛІТАЮЧИХ СИМВОЛІВ
+        const symbols = ['⚖️', '🚔', '🚓', '🕵️', '👮', '🛡️', '📑', '🏛️'];
+        const bgContainer = document.getElementById('фон-ефекти');
+
+        function createSymbols() {
+            for(let i=0; i<20; i++) {
+                let el = document.createElement('div');
+                el.className = 'обєкт';
+                el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                el.style.animationDelay = Math.random() * 10 + 's';
+                el.style.fontSize = Math.random() * 20 + 20 + 'px';
+                bgContainer.appendChild(el);
+            }
+        }
+        createSymbols();
+
+        function тоглРежим() {
+            document.body.classList.toggle('денний-режим');
+        }
+
+        // ПОВНА БАЗА ДАНИХ (20 ПИТАНЬ)
+        const база = {
+            корпус: [
+                {
+                    q: "Затримання злодія на гарячому під час крадіжки авто.",
+                    o: ["Патрульна поліція", "КОРД", "Кіберполіція", "Ювенальна поліція"],
+                    c: 0,
+                    r: "Типове первинне реагування та затримання на місці — завдання патрульної поліції."
+                },
+                {
+                    q: "Звільнення заручників у банку, злочинець озброєний.",
+                    o: ["Дільничний офіцер", "КОРД", "Поліція охорони", "Ювенальна поліція"],
+                    c: 1,
+                    r: "КОРД залучається до операцій підвищеного ризику, зокрема звільнення заручників."
+                },
+                {
+                    q: "Виявлення мережі наркоторговців у DarkNet.",
+                    o: ["Патрульна поліція", "Кіберполіція", "Поліція охорони", "Дільничний"],
+                    c: 1,
+                    r: "Злочини в мережі, DarkNet, фішинг, злам акаунтів і цифрові сліди — компетенція Кіберполіції."
+                },
+                {
+                    q: "Охорона державного архіву з секретними документами.",
+                    o: ["КОРД", "Поліція охорони", "Патрульна поліція", "Кінологічна служба"],
+                    c: 1,
+                    r: "Охорона важливих об'єктів, установ і майна — завдання Поліції охорони."
+                },
+                {
+                    q: "Повідомлення про мінування вокзалу.",
+                    o: ["Вибухотехнічна служба", "Ювенальна поліція", "Дільничний", "Поліція діалогу"],
+                    c: 0,
+                    r: "Підозрілі вибухові предмети перевіряють вибухотехніки. Самостійно торкатися предметів заборонено."
+                }
+            ],
+
+            кримінал: [
+                {
+                    q: "Знайдено відбитки пальців на місці вбивства.",
+                    o: ["Передати криміналістам", "Сфотографувати та стерти", "Не фіксувати", "Дати потерпілому забрати предмет"],
+                    c: 0,
+                    r: "Відбитки потрібно зафіксувати, вилучити та передати експертам без пошкодження слідів."
+                },
+                {
+                    q: "Як називається наука про методи розслідування злочинів?",
+                    o: ["Кримінологія", "Криміналістика", "Психологія", "Соціологія"],
+                    c: 1,
+                    r: "Криміналістика вивчає техніку, тактику й методику розслідування злочинів."
+                },
+                {
+                    q: "На місці стрілянини знайдено гільзу.",
+                    o: ["Провести балістичну експертизу", "Викинути як сміття", "Взяти голими руками", "Покласти в кишеню"],
+                    c: 0,
+                    r: "Гільзи, кулі та зброю досліджує балістика. Важливо зберегти сліди."
+                },
+                {
+                    q: "Що потрібно зробити перед вилученням ножа на місці злочину?",
+                    o: ["Зафіксувати розташування фото/відео", "Одразу помити", "Передати випадковому свідку", "Покласти до загальної сумки"],
+                    c: 0,
+                    r: "Перед вилученням доказ потрібно описати, сфотографувати та зафіксувати його положення."
+                },
+                {
+                    q: "Знайдено плями, схожі на кров.",
+                    o: ["Викликати експерта та вилучити зразки", "Змити водою", "Заклеїти скотчем", "Ігнорувати"],
+                    c: 0,
+                    r: "Біологічні сліди можуть містити ДНК, тому їх вилучають за спеціальною процедурою."
+                }
+            ],
+
+            права: [
+                {
+                    q: "Поліція зупинила вас вночі. Ви маєте право знати причину зупинки?",
+                    o: ["Так", "Ні", "Тільки якщо ви адвокат", "Тільки після штрафу"],
+                    c: 0,
+                    r: "Поліцейський має повідомити причину звернення або зупинки та діяти в межах закону."
+                },
+                {
+                    q: "Чи можна застосовувати кайданки до вагітної жінки?",
+                    o: ["Завжди", "Лише у виняткових небезпечних випадках", "Для профілактики", "За будь-яке порушення"],
+                    c: 1,
+                    r: "Застосування сили до осіб з очевидними ознаками вагітності суттєво обмежене й допускається лише за крайньої необхідності."
+                },
+                {
+                    q: "Затримана особа просить адвоката.",
+                    o: ["Забезпечити право на правову допомогу", "Ігнорувати прохання", "Дозволити лише після вироку", "Дати телефон через добу"],
+                    c: 0,
+                    r: "Право на захисника є базовою гарантією затриманої особи."
+                },
+                {
+                    q: "Людина не розуміє української мови під час процесуальних дій.",
+                    o: ["Забезпечити перекладача", "Продовжити без пояснень", "Змусити підписати документи", "Відмовити у спілкуванні"],
+                    c: 0,
+                    r: "Особа має розуміти суть дій і документів, тому потрібен перекладач."
+                },
+                {
+                    q: "Чи має людина право не свідчити проти себе?",
+                    o: ["Так", "Ні", "Тільки військові", "Тільки іноземці"],
+                    c: 0,
+                    r: "Право не свідчити проти себе та близьких є важливою конституційною гарантією."
+                }
+            ],
+
+            ситуації: [
+                {
+                    q: "Ви помітили підозрілий рюкзак під лавкою у ТРЦ.",
+                    o: ["Відкрити самому", "Викликати вибухотехніків і обмежити доступ", "Проігнорувати", "Перенести в інше місце"],
+                    c: 1,
+                    r: "Невідомі предмети не можна чіпати. Потрібно ізолювати зону та викликати спеціалістів."
+                },
+                {
+                    q: "Водій пропонує гроші за нескладання протоколу.",
+                    o: ["Взяти та попередити", "Відмовитись і зафіксувати пропозицію хабаря", "Просто піти", "Попросити більше"],
+                    c: 1,
+                    r: "Пропозиція неправомірної вигоди є правопорушенням і має бути зафіксована."
+                },
+                {
+                    q: "На дорозі ДТП з потерпілими.",
+                    o: ["Забезпечити безпеку, викликати швидку, поліцію та надати домедичну допомогу", "Знімати відео", "Пересунути всіх без потреби", "Поїхати далі"],
+                    c: 0,
+                    r: "Головне — безпека місця, допомога потерпілим і виклик служб."
+                },
+                {
+                    q: "Під час патрулювання ви чуєте крики про допомогу з квартири.",
+                    o: ["Оцінити ризики, викликати підкріплення за потреби та діяти для захисту життя", "Ігнорувати", "Чекати до ранку", "Написати записку"],
+                    c: 0,
+                    r: "Якщо є загроза життю, поліція має реагувати невідкладно."
+                },
+                {
+                    q: "На вулиці людина втратила свідомість.",
+                    o: ["Перевірити безпеку, викликати швидку, надати домедичну допомогу", "Обшукати кишені", "Залишити", "Дати випадкові ліки"],
+                    c: 0,
+                    r: "Алгоритм: безпека, виклик медиків, перевірка стану, домедична допомога."
+                }
+            ]
+        };
+
+        const назвиКатегорій = {
+            корпус: "Спецпідрозділи",
+            кримінал: "Криміналістика",
+            права: "Права людини",
+            ситуації: "Швидке реагування",
+            random: "Генеральна атестація"
+        };
+
+        let поточнаКатегорія = "";
+        let питання = [];
+        let номерПитання = 0;
+        let бали = 0;
+        let відповідьДана = false;
+
+        const startScreen = document.getElementById("startScreen");
+        const quizScreen = document.getElementById("quizScreen");
+        const resultScreen = document.getElementById("resultScreen");
+
+        const categoryBadge = document.getElementById("categoryBadge");
+        const questionCounter = document.getElementById("questionCounter");
+        const scoreBadge = document.getElementById("scoreBadge");
+        const progressBar = document.getElementById("progressBar");
+
+        const questionText = document.getElementById("questionText");
+        const answersBox = document.getElementById("answersBox");
+        const explanationBox = document.getElementById("explanationBox");
+        const nextBtn = document.getElementById("nextBtn");
+
+        const finalScore = document.getElementById("finalScore");
+        const finalText = document.getElementById("finalText");
+
+        function showScreen(screen) {
+            startScreen.classList.remove("active");
+            quizScreen.classList.remove("active");
+            resultScreen.classList.remove("active");
+
+            screen.classList.add("active");
+        }
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz(category) {
+            поточнаКатегорія = category;
+            питання = shuffleArray(база[category]);
+            номерПитання = 0;
+            бали = 0;
+            відповідьДана = false;
+
+            showScreen(quizScreen);
+            renderQuestion();
+        }
+
+        function startRandomQuiz() {
+            поточнаКатегорія = "random";
+            let allQuestions = [];
+
+            Object.keys(база).forEach(category => {
+                allQuestions = allQuestions.concat(база[category]);
+            });
+
+            питання = shuffleArray(allQuestions).slice(0, 10);
+            номерПитання = 0;
+            бали = 0;
+            відповідьДана = false;
+
+            showScreen(quizScreen);
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            відповідьДана = false;
+            nextBtn.classList.add("hidden");
+            explanationBox.classList.remove("show");
+            explanationBox.textContent = "";
+
+            const item = питання[номерПитання];
+
+            categoryBadge.textContent = назвиКатегорій[поточнаКатегорія].toUpperCase();
+            questionCounter.textContent = `КЕЙС ${номерПитання + 1}/${питання.length}`;
+            scoreBadge.textContent = `БАЛИ: ${бали}`;
+            progressBar.style.width = `${(номерПитання / питання.length) * 100}%`;
+
+            questionText.textContent = item.q;
+            answersBox.innerHTML = "";
+
+            item.o.forEach((answer, index) => {
+                const btn = document.createElement("button");
+                btn.className = "answer-btn";
+                btn.textContent = answer;
+                btn.onclick = () => chooseAnswer(index, btn);
+                answersBox.appendChild(btn);
+            });
+        }
+
+        function chooseAnswer(index, clickedButton) {
+            if (відповідьДана) return;
+            відповідьДана = true;
+
+            const item = питання[номерПитання];
+            const buttons = document.querySelectorAll(".answer-btn");
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === item.c) {
+                    btn.classList.add("correct");
+                }
+            });
+
+            if (index === item.c) {
+                бали += 10; // Нарахування по 10 балів за правильну систему, як на іспиті
+            } else {
+                clickedButton.classList.add("wrong");
+            }
+
+            scoreBadge.textContent = `БАЛИ: ${бали}`;
+            explanationBox.textContent = item.r;
+            explanationBox.classList.add("show");
+
+            nextBtn.classList.remove("hidden");
+        }
+
+        function nextQuestion() {
+            номерПитання++;
+            if (номерПитання >= питання.length) {
+                showResult();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            showScreen(resultScreen);
+            progressBar.style.width = "100%";
+
+            const максБали = питання.length * 10;
+            finalScore.textContent = `${бали}/${максБали}`;
+
+            const percent = Math.round((бали / максБали) * 100);
+
+            if (percent >= 80) {
+                finalText.textContent = `АТЕСТАЦІЮ ПРОЙДЕНО. ВАШ РЕЙТИНГ: ОФІЦЕР-ДЕТЕКТИВ (${percent}%)`;
+            } else if (percent >= 50) {
+                finalText.textContent = `АТЕСТАЦІЮ ПРОЙДЕНО УМОВНО. ВАШ РЕЙТИНГ: СЕРЖАНТ (${percent}%)`;
+            } else {
+                finalText.textContent = `АТЕСТАЦІЮ ПРОВАЛЕНО. ВАШ РЕЙТИНГ: КУРСАНТ (${percent}%). Необхідна додаткова підготовка.`;
+            }
+        }
+
+        function restartQuiz() {
+            if (поточнаКатегорія === "random") {
+                startRandomQuiz();
+            } else {
+                startQuiz(поточнаКатегорія);
+            }
+        }
+
+        function goHome() {
+            showScreen(startScreen);
+        }
+    </script>
+</body>
+</html>
